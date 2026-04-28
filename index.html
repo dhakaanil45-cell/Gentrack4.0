@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>GEN-TRACK — Generator Service Tracker</title>
+<meta name="theme-color" content="#f59e0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GEN-TRACK">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Teko:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0e1a;--panel:#111827;--border:#1e2d45;--accent:#f59e0b;--accent2:#10b981;--danger:#ef4444;--warn:#f97316;--text:#e2e8f0;--muted:#64748b;--green:#10b981;--card:#0f172a;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 20% 50%,rgba(245,158,11,.04) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(16,185,129,.04) 0%,transparent 60%);}
+
+  /* INSTALL */
+  .install-banner{display:none;background:linear-gradient(135deg,#1a1200,#1f1800);border-bottom:2px solid var(--accent);padding:12px 20px;align-items:center;justify-content:space-between;gap:12px;}
+  .install-banner.show{display:flex;}
+  .install-left{display:flex;align-items:center;gap:10px;}
+  .install-text{font-size:13px;font-weight:600;color:var(--text);}
+  .install-sub{font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace;}
+  .install-btn{background:var(--accent);color:#000;border:none;border-radius:8px;padding:9px 18px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+  .install-dismiss{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:8px 12px;font-size:13px;cursor:pointer;}
+  .ios-hint{display:none;background:linear-gradient(135deg,#0f1a2e,#0a1525);border-bottom:2px solid #3b82f6;padding:12px 20px;align-items:center;gap:12px;}
+  .ios-hint.show{display:flex;}
+  .ios-hint-text{font-size:13px;color:var(--text);flex:1;}
+  .ios-hint-text span{color:#93c5fd;font-weight:700;}
+  .ios-close{background:transparent;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;}
+
+  header{background:linear-gradient(135deg,#0f172a,#111827);border-bottom:2px solid var(--accent);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 4px 30px rgba(245,158,11,.15);}
+  .logo-area{display:flex;align-items:center;gap:12px;}
+  .logo-icon{width:40px;height:40px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .logo-text{font-family:'Teko',sans-serif;font-size:26px;font-weight:600;letter-spacing:2px;color:var(--accent);line-height:1;}
+  .logo-sub{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:'Share Tech Mono',monospace;}
+  .header-right{display:flex;align-items:center;gap:10px;}
+  .live-badge{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+  .add-gen-btn{background:var(--accent);color:#000;border:none;border-radius:7px;padding:7px 14px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;}
+
+  /* NOTIF */
+  .notif-banner{display:none;border-bottom:2px solid var(--danger);background:linear-gradient(135deg,#1a0a0a,#1f1010);}
+  .notif-banner.has-warn{border-bottom-color:var(--warn);background:linear-gradient(135deg,#1a1000,#1f1500);}
+  .notif-header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;cursor:pointer;user-select:none;}
+  .notif-title-row{display:flex;align-items:center;gap:10px;}
+  .notif-bell{font-size:20px;animation:bell-shake 1.2s ease infinite;}
+  @keyframes bell-shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-15deg)}40%{transform:rotate(15deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}}
+  .notif-title-text{font-family:'Teko',sans-serif;font-size:18px;letter-spacing:1px;color:var(--danger);}
+  .notif-banner.has-warn .notif-title-text{color:var(--warn);}
+  .notif-count-badge{background:var(--danger);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;font-family:'Share Tech Mono',monospace;}
+  .notif-banner.has-warn .notif-count-badge{background:var(--warn);}
+  .notif-toggle-icon{color:var(--muted);font-size:13px;transition:transform .3s;}
+  .notif-toggle-icon.open{transform:rotate(180deg);}
+  .notif-items{display:none;padding:0 20px 12px;gap:7px;flex-direction:column;}
+  .notif-items.open{display:flex;}
+  .notif-item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:9px 12px;}
+  .notif-item.warn-item{border-color:rgba(249,115,22,.25);}
+  .notif-item-body{flex:1;min-width:0;}
+  .notif-item-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;}
+  .notif-item-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);}
+  .notif-item-status{font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+  .status-overdue{background:rgba(239,68,68,.2);color:var(--danger);}
+  .status-critical{background:rgba(249,115,22,.2);color:var(--warn);}
+  .status-soon{background:rgba(250,204,21,.15);color:#facc15;}
+
+  .auto-info-bar{background:rgba(16,185,129,.05);border-bottom:1px solid rgba(16,185,129,.15);padding:6px 20px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--accent2);}
+  .filter-bar{padding:12px 20px 0;display:flex;gap:7px;flex-wrap:wrap;}
+  .filter-tab{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:rgba(30,45,69,.5);color:var(--muted);transition:all .2s;font-family:'Rajdhani',sans-serif;}
+  .filter-tab.active{background:var(--accent);color:#000;border-color:var(--accent);}
+
+  .main{padding:16px 20px;max-width:1600px;margin:0 auto;}
+  .summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+  .sum-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden;}
+  .sum-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .sum-card.total::before{background:var(--accent);}
+  .sum-card.ok::before{background:var(--green);}
+  .sum-card.soon::before{background:var(--warn);}
+  .sum-card.due::before{background:var(--danger);}
+  .sum-label{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-family:'Share Tech Mono',monospace;margin-bottom:3px;}
+  .sum-value{font-family:'Teko',sans-serif;font-size:30px;font-weight:600;line-height:1;}
+  .sum-card.total .sum-value{color:var(--accent);}
+  .sum-card.ok .sum-value{color:var(--green);}
+  .sum-card.soon .sum-value{color:var(--warn);}
+  .sum-card.due .sum-value{color:var(--danger);}
+
+  /* SERVICE TYPE BADGES */
+  .svc-type-badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;font-family:'Teko',sans-serif;font-size:18px;font-weight:700;flex-shrink:0;}
+  .svc-A{background:rgba(16,185,129,.2);color:var(--green);border:1px solid rgba(16,185,129,.4);}
+  .svc-B{background:rgba(245,158,11,.2);color:var(--accent);border:1px solid rgba(245,158,11,.4);}
+  .svc-C{background:rgba(99,102,241,.2);color:#a5b4fc;border:1px solid rgba(99,102,241,.4);}
+  .svc-D{background:rgba(239,68,68,.2);color:var(--danger);border:1px solid rgba(239,68,68,.4);}
+
+  .gen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .gen-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+  .gen-card.alert-card{border-color:rgba(239,68,68,.5);box-shadow:0 0 18px rgba(239,68,68,.1);}
+  .gen-card.warn-card{border-color:rgba(249,115,22,.4);}
+  .gen-card.hidden{display:none;}
+
+  .gen-header{padding:12px 14px;background:var(--panel);border-bottom:1px solid var(--border);}
+  .gen-header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;}
+  .gen-title-area{display:flex;align-items:center;gap:8px;}
+  .gen-num{font-family:'Teko',sans-serif;font-size:26px;font-weight:700;color:var(--accent);line-height:1;flex-shrink:0;}
+  .gen-location{font-size:13px;font-weight:600;color:var(--text);}
+  .gen-hrs-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);}
+  .gen-header-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+  .cycle-badge{text-align:right;}
+  .cycle-text{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);text-transform:uppercase;display:block;}
+  .cycle-val{font-family:'Teko',sans-serif;font-size:17px;font-weight:600;color:var(--accent2);}
+  .remove-btn{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.25);border-radius:5px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Rajdhani',sans-serif;}
+
+  .make-volvo{background:rgba(59,130,246,.15);color:#93c5fd;border-color:rgba(59,130,246,.3);}
+  .make-perkins{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.3);}
+  .make-coelmo{background:rgba(16,185,129,.15);color:#6ee7b7;border-color:rgba(16,185,129,.3);}
+  .make-lmd{background:rgba(168,85,247,.15);color:#d8b4fe;border-color:rgba(168,85,247,.3);}
+  .make-default{background:rgba(100,116,139,.15);color:#cbd5e1;border-color:rgba(100,116,139,.3);}
+
+  .gen-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+  .meta-item{background:rgba(30,45,69,.4);border-radius:5px;padding:4px 7px;border:1px solid transparent;cursor:pointer;}
+  .meta-item.make-item{border:1px solid;}
+  .meta-label{font-family:'Share Tech Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:1px;}
+  .meta-value{font-size:11px;font-weight:700;}
+
+  .daily-row{padding:5px 14px;background:rgba(16,185,129,.05);border-bottom:1px solid rgba(16,185,129,.12);display:flex;align-items:center;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:10px;}
+  .daily-left{color:var(--accent2);}
+  .daily-right{display:flex;align-items:center;gap:5px;}
+  .daily-edit-inp{background:#1e2d45;border:1px solid var(--muted);border-radius:4px;padding:2px 5px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:10px;width:42px;outline:none;}
+  .daily-edit-inp:focus{border-color:var(--accent);}
+  .daily-set-btn{background:var(--accent);color:#000;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;cursor:pointer;font-family:'Rajdhani',sans-serif;}
+
+  .last-svc-row{padding:6px 14px;background:rgba(99,102,241,.05);border-bottom:1px solid rgba(99,102,241,.15);display:flex;align-items:center;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:10px;flex-wrap:wrap;gap:3px;}
+  .last-svc-left{color:#a5b4fc;}
+  .last-svc-right{color:var(--muted);}
+
+  .progress-section{padding:10px 14px;border-bottom:1px solid var(--border);}
+  .progress-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+  .progress-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+  .progress-hrs{font-family:'Share Tech Mono',monospace;font-size:11px;}
+  .progress-bar{width:100%;height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:4px;}
+  .progress-fill{height:100%;border-radius:3px;}
+
+  .next-service{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+  .next-content{flex:1;min-width:0;}
+  .next-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-family:'Share Tech Mono',monospace;}
+  .next-title{font-size:14px;font-weight:700;color:var(--text);margin:2px 0;display:flex;align-items:center;gap:8px;}
+  .next-hrs-away{font-family:'Share Tech Mono',monospace;font-size:10px;}
+  .log-btn{background:transparent;color:var(--accent2);border:1px solid rgba(16,185,129,.3);border-radius:5px;padding:5px 10px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;}
+
+  .checklist-section{padding:10px 14px;}
+  .checklist-title{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;font-family:'Share Tech Mono',monospace;margin-bottom:7px;}
+  .task-list{display:flex;flex-direction:column;gap:4px;}
+  .task-item{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:6px;background:rgba(30,45,69,.3);font-size:12px;font-weight:500;}
+  .task-icon{font-size:12px;width:16px;text-align:center;}
+
+  .update-section{padding:9px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:7px;}
+  .update-label{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace;white-space:nowrap;}
+  .hrs-input{background:var(--border);border:1px solid var(--muted);border-radius:5px;padding:5px 8px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;width:80px;outline:none;}
+  .hrs-input:focus{border-color:var(--accent);}
+  .update-btn{background:var(--accent);color:#000;border:none;border-radius:5px;padding:6px 12px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+
+  /* MODALS */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1000;align-items:flex-end;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:18px 18px 0 0;padding:24px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;}
+  @media(min-width:600px){.modal-overlay{align-items:center;}.modal{border-radius:14px;width:480px;}}
+  .modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+  .modal-title{font-family:'Teko',sans-serif;font-size:24px;font-weight:600;color:var(--accent);margin-bottom:3px;letter-spacing:1px;}
+  .modal-sub{font-size:12px;color:var(--muted);margin-bottom:10px;font-family:'Share Tech Mono',monospace;}
+
+  /* Service type indicator in modal */
+  .svc-type-row{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border-radius:8px;border:1px solid var(--border);margin-bottom:12px;}
+  .svc-type-big{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Teko',sans-serif;font-size:30px;font-weight:700;flex-shrink:0;}
+  .svc-type-info{flex:1;}
+  .svc-type-name{font-family:'Teko',sans-serif;font-size:20px;font-weight:600;color:var(--text);}
+  .svc-type-desc{font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace;}
+
+  /* Actual hours input in modal */
+  .actual-hrs-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;background:var(--card);border-radius:8px;border:1px solid var(--accent);position:relative;}
+  .actual-hrs-row::before{content:'REQUIRED';position:absolute;top:-8px;right:10px;background:var(--accent);color:#000;font-size:8px;font-weight:700;padding:1px 6px;border-radius:4px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+  .actual-hrs-label{font-size:12px;color:var(--accent);font-family:'Share Tech Mono',monospace;white-space:nowrap;font-weight:700;}
+  .actual-hrs-inp{background:var(--border);border:2px solid var(--accent);border-radius:5px;padding:6px 10px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:14px;font-weight:700;outline:none;flex:1;}
+
+  .modal-date-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;background:var(--card);border-radius:8px;border:1px solid var(--border);}
+  .modal-date-label{font-size:12px;color:var(--muted);font-family:'Share Tech Mono',monospace;white-space:nowrap;}
+  .modal-date-inp{background:var(--border);border:1px solid var(--muted);border-radius:5px;padding:5px 10px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;outline:none;flex:1;}
+
+  .staff-section{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;}
+  .staff-title{font-size:11px;color:var(--accent);font-family:'Share Tech Mono',monospace;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+  .staff-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .staff-item{display:flex;flex-direction:column;gap:4px;}
+  .staff-label{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace;text-transform:uppercase;letter-spacing:1px;}
+  .staff-select{background:var(--border);border:1px solid var(--muted);border-radius:6px;padding:7px 10px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;outline:none;width:100%;}
+
+  .modal-tasks{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+  .modal-task{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:7px;background:var(--card);border:1px solid var(--border);cursor:pointer;}
+  .modal-task.checked{border-color:var(--green);background:rgba(16,185,129,.08);}
+  .checkbox{width:18px;height:18px;border:2px solid var(--muted);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;}
+  .modal-task.checked .checkbox{border-color:var(--green);background:var(--green);color:#000;}
+  .task-name-modal{font-size:14px;font-weight:500;}
+  .modal-actions{display:flex;gap:9px;}
+  .btn-complete{flex:1;background:var(--green);color:#000;border:none;border-radius:8px;padding:13px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;}
+  .btn-cancel{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:13px 18px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;cursor:pointer;}
+  .btn-danger{flex:1;background:var(--danger);color:#fff;border:none;border-radius:8px;padding:13px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;cursor:pointer;}
+
+  .meta-form{display:flex;flex-direction:column;gap:11px;margin-bottom:16px;}
+  .meta-form-row{display:flex;flex-direction:column;gap:4px;}
+  .meta-form-label{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace;text-transform:uppercase;letter-spacing:1px;}
+  .meta-form-inp{background:var(--border);border:1px solid var(--muted);border-radius:6px;padding:9px 12px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:500;outline:none;}
+  .meta-form-inp:focus{border-color:var(--accent);}
+  .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+  .confirm-text{font-size:15px;color:var(--text);margin-bottom:20px;line-height:1.6;}
+  .confirm-text span{color:var(--danger);font-weight:700;}
+
+  /* Service type selector buttons */
+  .svc-select-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px;border-radius:10px;cursor:pointer;border:2px solid transparent;transition:all .2s;opacity:0.5;}
+  .svc-select-btn.selected{opacity:1;border-color:white;transform:scale(1.05);box-shadow:0 0 12px rgba(255,255,255,.2);}
+  .svc-select-btn:not(.selected):hover{opacity:0.8;}
+
+  /* HISTORY */
+  .history-section{margin-top:22px;}
+  .section-title{font-family:'Teko',sans-serif;font-size:20px;font-weight:600;color:var(--accent);letter-spacing:2px;margin-bottom:12px;}
+  .history-wrap{overflow-x:auto;}
+  .history-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .history-table th{text-align:left;padding:8px 12px;background:var(--panel);color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;border-bottom:2px solid var(--border);white-space:nowrap;}
+  .history-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-weight:500;white-space:nowrap;}
+  .history-table tr:hover td{background:rgba(30,45,69,.3);}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .badge-A{background:rgba(16,185,129,.15);color:var(--green);}
+  .badge-B{background:rgba(245,158,11,.15);color:var(--accent);}
+  .badge-C{background:rgba(99,102,241,.15);color:#a5b4fc;}
+  .badge-D{background:rgba(239,68,68,.15);color:var(--danger);}
+  .staff-badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;background:rgba(99,102,241,.15);color:#a5b4fc;}
+  .elec-badge{background:rgba(245,158,11,.12);color:var(--accent);}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#000;padding:11px 20px;border-radius:30px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;z-index:9999;opacity:0;transition:all .35s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media(max-width:900px){.gen-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:600px){.gen-grid{grid-template-columns:1fr;}.summary-row{grid-template-columns:1fr 1fr;}.main{padding:12px 14px;}header{padding:12px 16px;}}
+</style>
+</head>
+<body>
+
+<div class="install-banner" id="installBanner">
+  <div class="install-left"><div style="font-size:26px">⚙️</div><div><div class="install-text">Install GEN-TRACK App</div><div class="install-sub">Offline • Home screen • App feel</div></div></div>
+  <button class="install-btn" id="installBtn">📲 INSTALL</button>
+  <button class="install-dismiss" id="installDismiss">✕</button>
+</div>
+<div class="ios-hint" id="iosHint">
+  <div style="font-size:22px">📱</div>
+  <div class="ios-hint-text">iPhone: <span>Share ↑</span> → <span>"Add to Home Screen"</span></div>
+  <button class="ios-close" onclick="document.getElementById('iosHint').classList.remove('show')">✕</button>
+</div>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">⚙️</div>
+    <div><div class="logo-text">GEN-TRACK</div><div class="logo-sub">Service Tracker</div></div>
+  </div>
+  <div class="header-right">
+    <button class="add-gen-btn" onclick="openAddModal()">＋ Generator</button>
+    <div class="live-badge"><div class="live-dot"></div>AUTO</div>
+  </div>
+</header>
+
+<div class="notif-banner" id="notifBanner">
+  <div class="notif-header" onclick="toggleNotif()">
+    <div class="notif-title-row"><span class="notif-bell">🔔</span><span class="notif-title-text" id="notifTitle">SERVICE ALERT</span><span class="notif-count-badge" id="notifCount">0</span></div>
+    <span class="notif-toggle-icon" id="notifToggleIcon">▼</span>
+  </div>
+  <div class="notif-items" id="notifItems"></div>
+</div>
+
+<div class="auto-info-bar">🤖 AUTO — Daily hrs auto-added &nbsp;|&nbsp; Services: A→B→C→D→A (each +250 hrs) &nbsp;|&nbsp; Set 0 hrs = Genset not in use</div>
+<div class="filter-bar" id="filterBar"></div>
+
+<div class="main">
+  <div class="summary-row" id="summaryRow"></div>
+  <div class="gen-grid" id="genGrid"></div>
+  <div class="history-section">
+    <div class="section-title">📋 SERVICE HISTORY</div>
+    <div class="history-wrap">
+      <table class="history-table">
+        <thead><tr><th>Date</th><th>Regd No.</th><th>Location</th><th>COY</th><th>Type</th><th>Actual HRS</th><th>Next Due @</th><th>🔧 Mechanic</th><th>⚡ Electrician</th><th>Tasks</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICE LOG MODAL -->
+<div class="modal-overlay" id="svcModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="svcTitle">Log Service</div>
+    <div class="modal-sub" id="svcSub"></div>
+
+    <!-- Service Type indicator -->
+    <div class="svc-type-row">
+      <div class="svc-type-big" id="svcTypeBig"></div>
+      <div class="svc-type-info">
+        <div class="svc-type-name" id="svcTypeName"></div>
+        <div class="svc-type-desc" id="svcTypeDesc"></div>
+      </div>
+    </div>
+
+    <!-- SERVICE TYPE — Manual Select -->
+    <div class="staff-section" style="margin-bottom:12px">
+      <div class="staff-title">🔧 Select Service Type</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
+        <div class="svc-select-btn svc-A" id="btnA" onclick="selectSvcType('A')">
+          <div style="font-family:'Teko',sans-serif;font-size:24px;font-weight:700">A</div>
+          <div style="font-size:9px;font-family:'Share Tech Mono',monospace">250 HRS</div>
+        </div>
+        <div class="svc-select-btn svc-B" id="btnB" onclick="selectSvcType('B')">
+          <div style="font-family:'Teko',sans-serif;font-size:24px;font-weight:700">B</div>
+          <div style="font-size:9px;font-family:'Share Tech Mono',monospace">500 HRS</div>
+        </div>
+        <div class="svc-select-btn svc-C" id="btnC" onclick="selectSvcType('C')">
+          <div style="font-family:'Teko',sans-serif;font-size:24px;font-weight:700">C</div>
+          <div style="font-size:9px;font-family:'Share Tech Mono',monospace">750 HRS</div>
+        </div>
+        <div class="svc-select-btn svc-D" id="btnD" onclick="selectSvcType('D')">
+          <div style="font-family:'Teko',sans-serif;font-size:24px;font-weight:700">D</div>
+          <div style="font-size:9px;font-family:'Share Tech Mono',monospace">1000 HRS</div>
+        </div>
+      </div>
+      <div id="svcTypeInfo" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);padding:6px 8px;background:var(--card);border-radius:6px">Select a service type above</div>
+    </div>
+
+    <!-- ACTUAL HOURS — Required -->
+    <div class="actual-hrs-row">
+      <span class="actual-hrs-label">🕐 Actual HRS at Service:</span>
+      <input type="number" class="actual-hrs-inp" id="actualHrsInp" placeholder="Enter current meter reading" min="0">
+    </div>
+
+    <div class="modal-date-row">
+      <span class="modal-date-label">📅 Service Date:</span>
+      <input type="date" class="modal-date-inp" id="svcDate">
+    </div>
+
+    <div class="staff-section">
+      <div class="staff-title">👷 Assign Staff</div>
+      <div class="staff-row">
+        <div class="staff-item">
+          <span class="staff-label">🔧 Mechanic</span>
+          <select class="staff-select" id="selMech">
+            <option value="">-- Select --</option>
+            <option>Mr Narendra Singh</option>
+            <option>Mr Satish Verma</option>
+          </select>
+        </div>
+        <div class="staff-item">
+          <span class="staff-label">⚡ Electrician</span>
+          <select class="staff-select" id="selElec">
+            <option value="">-- Select --</option>
+            <option>Mr Yogendra</option>
+            <option>Mr Jadhav D N</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-tasks" id="svcTasks"></div>
+    <div class="modal-actions">
+      <button class="btn-complete" onclick="completeService()">✅ Service Complete</button>
+      <button class="btn-cancel" onclick="closeSvcModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- META EDIT MODAL -->
+<div class="modal-overlay" id="metaModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Info</div>
+    <div class="modal-sub" id="metaSub"></div>
+    <div class="meta-form">
+      <div class="meta-form-row"><label class="meta-form-label">Make</label><input type="text" class="meta-form-inp" id="mMake" placeholder="VOLVO / PERKINS / COELMO / LMD"></div>
+      <div class="meta-form-row"><label class="meta-form-label">Type / Model</label><input type="text" class="meta-form-inp" id="mType" placeholder="e.g. TAD734GE"></div>
+      <div class="meta-form-row"><label class="meta-form-label">Rating (KVA)</label><input type="text" class="meta-form-inp" id="mCap" placeholder="e.g. 500 KVA"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-complete" onclick="saveMeta()">💾 Save</button>
+      <button class="btn-cancel" onclick="closeMeta()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD GENERATOR MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-handle"></div>
+    <div class="modal-title">➕ Add Generator</div>
+    <div class="modal-sub">Add a new generator to tracking</div>
+    <div class="meta-form">
+      <div class="form-row-2">
+        <div class="meta-form-row"><label class="meta-form-label">Regd No. *</label><input type="text" class="meta-form-inp" id="nId" placeholder="e.g. 85999"></div>
+        <div class="meta-form-row"><label class="meta-form-label">Location *</label><input type="text" class="meta-form-inp" id="nLoc" placeholder="e.g. 4-2"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="meta-form-row"><label class="meta-form-label">COY</label><input type="text" class="meta-form-inp" id="nCoy" placeholder="e.g. HQ"></div>
+        <div class="meta-form-row"><label class="meta-form-label">Make</label><input type="text" class="meta-form-inp" id="nMake" placeholder="VOLVO / PERKINS..."></div>
+      </div>
+      <div class="form-row-2">
+        <div class="meta-form-row"><label class="meta-form-label">Capacity (KVA)</label><input type="text" class="meta-form-inp" id="nCap" placeholder="e.g. 125 KVA"></div>
+        <div class="meta-form-row"><label class="meta-form-label">Vintage Year</label><input type="text" class="meta-form-inp" id="nVin" placeholder="e.g. 2022"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="meta-form-row"><label class="meta-form-label">Current Hours *</label><input type="number" class="meta-form-inp" id="nHrs" placeholder="e.g. 1500" min="0"></div>
+        <div class="meta-form-row"><label class="meta-form-label">Daily Run Hrs (0=off)</label><input type="number" class="meta-form-inp" id="nDaily" placeholder="0–24" min="0" max="24" value="8"></div>
+      </div>
+      <div class="meta-form-row">
+        <label class="meta-form-label">Last Service Type Done</label>
+        <select class="meta-form-inp" id="nLastSvcType">
+          <option value="D">D — Last was Full Service (next will be A)</option>
+          <option value="A">A — Last was 250 Hrs Service (next will be B)</option>
+          <option value="B">B — Last was 500 Hrs Service (next will be C)</option>
+          <option value="C">C — Last was 750 Hrs Service (next will be D)</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-complete" onclick="addGenerator()">➕ Add</button>
+      <button class="btn-cancel" onclick="closeAddModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM REMOVE -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="color:var(--danger)">Remove Generator</div>
+    <div class="confirm-text" id="confirmText"></div>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="doRemove()">🗑️ Yes, Remove</button>
+      <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== SERVICE DEFINITIONS =====
+const SVC_SEQ = ['A','B','C','D'];
+
+const SVC = {
+  'A': {
+    label:'Service A', desc:'250 Hrs Interval Service',
+    tasks:[
+      {icon:'🛢️',name:'Engine Oil Change'},
+      {icon:'🔩',name:'Oil Filter Clean'},
+      {icon:'🌡️',name:'Coolant Level Check'},
+      {icon:'🔋',name:'Battery Terminal Check'},
+      {icon:'⚡',name:'All Electric Connection Check'}
+    ]
+  },
+  'B': {
+    label:'Service B', desc:'500 Hrs Interval Service',
+    tasks:[
+      {icon:'🛢️',name:'Engine Oil Change'},
+      {icon:'🔩',name:'Oil Filter Change'},
+      {icon:'⛽',name:'Fuel Filter Change'},
+      {icon:'💧',name:'Water Separator Change'},
+      {icon:'🌡️',name:'Coolant Level Check'},
+      {icon:'🔋',name:'Battery Terminal Check'},
+      {icon:'⚡',name:'All Electric Connection Check'}
+    ]
+  },
+  'C': {
+    label:'Service C', desc:'750 Hrs Interval Service',
+    tasks:[
+      {icon:'🛢️',name:'Engine Oil Change'},
+      {icon:'🔩',name:'Oil Filter Clean'},
+      {icon:'🌡️',name:'Coolant Level Check'},
+      {icon:'🔋',name:'Battery Terminal Check'},
+      {icon:'⚡',name:'All Electric Connection Check'}
+    ]
+  },
+  'D': {
+    label:'Service D', desc:'1000 Hrs Full Service',
+    tasks:[
+      {icon:'🛢️',name:'Engine Oil Change'},
+      {icon:'🔩',name:'Oil Filter Change'},
+      {icon:'🌬️',name:'Air Filter Change'},
+      {icon:'⛽',name:'Fuel Filter Change'},
+      {icon:'💧',name:'Water Separator Change'},
+      {icon:'🌡️',name:'Coolant Level Check'},
+      {icon:'🔋',name:'Battery Terminal Check'},
+      {icon:'⚡',name:'All Electric Connection Check'}
+    ]
+  }
+};
+
+function nextSvcType(t){ return SVC_SEQ[(SVC_SEQ.indexOf(t)+1)%4]; }
+
+function mkClass(m){const u=(m||'').toUpperCase();if(u.includes('VOLVO'))return'make-volvo';if(u.includes('PERKINS'))return'make-perkins';if(u.includes('COELMO'))return'make-coelmo';if(u.includes('LMD'))return'make-lmd';return'make-default';}
+
+function svcTypeClass(t){return{A:'svc-A',B:'svc-B',C:'svc-C',D:'svc-D'}[t]||'svc-A';}
+
+// ===== INITIAL DATA =====
+// lastServiceType = last service done (next will be nextSvcType of this)
+// lastServiceHours = actual hours when last service was done
+// nextDue = lastServiceHours + 250
+function guessLastType(hrs){
+  const c=hrs%1000;
+  if(c<250)return'D'; // just completed D, next is A
+  if(c<500)return'A'; // just completed A, next is B
+  if(c<750)return'B'; // just completed B, next is C
+  return'C';          // just completed C, next is D
+}
+
+const INIT=[
+  {id:'84129',location:'4-2',coy:'HQ',make:'VOLVO',capacity:'500 KVA',vintage:'2018',baseHours:13580,dailyHrs:8,type:'—'},
+  {id:'84130',location:'4-2',coy:'HQ',make:'VOLVO',capacity:'500 KVA',vintage:'2019',baseHours:26100,dailyHrs:8,type:'—'},
+  {id:'84131',location:'4-2',coy:'HQ',make:'VOLVO',capacity:'500 KVA',vintage:'2019',baseHours:26317,dailyHrs:8,type:'—'},
+  {id:'44181',location:'4-2',coy:'HQ',make:'PERKINS',capacity:'40 KVA',vintage:'2016',baseHours:5241,dailyHrs:8,type:'—'},
+  {id:'44190',location:'4-2',coy:'HQ',make:'PERKINS',capacity:'40 KVA',vintage:'2016',baseHours:24433,dailyHrs:8,type:'—'},
+  {id:'24608',location:'4-2',coy:'CKP-101',make:'PERKINS',capacity:'20 KVA',vintage:'1993',baseHours:893,dailyHrs:8,type:'—'},
+  {id:'84804',location:'4-31',coy:'B COY',make:'PERKINS',capacity:'125 KVA',vintage:'2012',baseHours:53640,dailyHrs:8,type:'—'},
+  {id:'85916',location:'4-31',coy:'B COY',make:'VOLVO',capacity:'125 KVA',vintage:'2024',baseHours:8184,dailyHrs:8,type:'—'},
+  {id:'85408',location:'4-7C',coy:'C COY',make:'COELMO',capacity:'75 KVA',vintage:'2018',baseHours:30948,dailyHrs:8,type:'—'},
+  {id:'85410',location:'4-7C',coy:'C COY',make:'COELMO',capacity:'75 KVA',vintage:'2018',baseHours:28696,dailyHrs:8,type:'—'},
+  {id:'85401',location:'4-13',coy:'SP COY',make:'COELMO',capacity:'75 KVA',vintage:'2018',baseHours:24684,dailyHrs:8,type:'—'},
+  {id:'84137',location:'4-13',coy:'SP COY',make:'COELMO',capacity:'75 KVA',vintage:'2022',baseHours:14703,dailyHrs:8,type:'—'},
+  {id:'84135',location:'4-34',coy:'A COY',make:'COELMO',capacity:'75 KVA',vintage:'2019',baseHours:30523,dailyHrs:8,type:'—'},
+  {id:'84136',location:'4-34',coy:'A COY',make:'COELMO',capacity:'75 KVA',vintage:'2019',baseHours:30346,dailyHrs:8,type:'—'},
+  {id:'85400',location:'4-7A',coy:'D COY',make:'COELMO',capacity:'75 KVA',vintage:'2018',baseHours:33292,dailyHrs:8,type:'—'},
+  {id:'85406',location:'4-7A',coy:'D COY',make:'COELMO',capacity:'75 KVA',vintage:'2018',baseHours:34118,dailyHrs:8,type:'—'},
+  {id:'85170',location:'CKP-101',coy:'CAV',make:'LMD',capacity:'11 KVA',vintage:'2016',baseHours:12536,dailyHrs:8,type:'—'},
+  {id:'85175',location:'CKP-101',coy:'CAV',make:'LMD',capacity:'5 KVA',vintage:'2025',baseHours:1480,dailyHrs:8,type:'—'},
+  {id:'85173',location:'CKP-102',coy:'CAV',make:'LMD',capacity:'11 KVA',vintage:'2016',baseHours:10223,dailyHrs:8,type:'—'},
+  {id:'85174',location:'CKP-102',coy:'CAV',make:'LMD',capacity:'5 KVA',vintage:'2018',baseHours:2168,dailyHrs:8,type:'—'}
+];
+
+const TODAY=new Date().toDateString();
+
+function loadState(){
+  const s=localStorage.getItem('genState_v7');
+  if(s){
+    const p=JSON.parse(s);
+    p.generators=p.generators.map(sg=>{
+      const i=INIT.find(x=>x.id===sg.id)||{};
+      return{...i,...sg};
+    });
+    return p;
+  }
+  // Fresh start — set lastServiceType and lastServiceHours from initial data
+  return{generators:INIT.map(g=>({
+    ...g,
+    lastUpdateDate:TODAY,
+    lastServiceType:guessLastType(g.baseHours),
+    lastServiceHours:g.baseHours,
+    lastServiceDate:'—'
+  }))};
+}
+
+function saveState(){localStorage.setItem('genState_v7',JSON.stringify(state));}
+
+let state=loadState();
+let history=JSON.parse(localStorage.getItem('hist_v7')||'[]');
+let svcGenId=null,metaId=null,removeId=null,checkedTasks=new Set();
+let notifOpen=false,activeFilter='ALL';
+let selectedSvcType=null; // manually selected service type
+
+// ===== HELPERS =====
+function daysSince(d){if(!d||d===TODAY)return 0;return Math.max(0,Math.floor((new Date()-new Date(d))/86400000));}
+function getEff(g){return g.baseHours+daysSince(g.lastUpdateDate)*g.dailyHrs;}
+
+// KEY FUNCTION: Next service info
+// nextDue = lastServiceHours + 250
+// nextType = nextSvcType(lastServiceType)
+function getNS(g){
+  const currentHrs=getEff(g);
+  const nextAt=(g.lastServiceHours||0)+250;
+  const nType=nextSvcType(g.lastServiceType||'D');
+  const hrsLeft=nextAt-currentHrs;
+  return{at:nextAt,nType,hrsLeft,currentHrs};
+}
+
+function status(h){if(h<=0)return'due-now';if(h<=20)return'due-soon';if(h<=50)return'warn';return'ok';}
+function sCol(s){return{'due-now':'var(--danger)','due-soon':'var(--warn)','warn':'#facc15','ok':'var(--green)'}[s]||'var(--green)';}
+function sBg(s){return{'due-now':'rgba(239,68,68,.12)','due-soon':'rgba(249,115,22,.12)','warn':'rgba(250,204,21,.08)','ok':'rgba(16,185,129,.08)'}[s]||'rgba(16,185,129,.08)';}
+function locs(){return[...new Set(state.generators.map(g=>g.location))].sort();}
+
+// ===== NOTIFICATIONS =====
+function buildNotif(){
+  const al=[];
+  state.generators.forEach(g=>{
+    const ns=getNS(g),st=status(ns.hrsLeft);
+    if(st!=='ok')al.push({g,ns,lv:st==='due-now'?'ov':st==='due-soon'?'cr':'so'});
+  });
+  const bn=document.getElementById('notifBanner');
+  if(!al.length){bn.style.display='none';return;}
+  const ho=al.some(a=>a.lv==='ov'||a.lv==='cr');
+  bn.style.display='block';bn.className='notif-banner'+(ho?'':' has-warn');
+  document.getElementById('notifCount').textContent=al.length;
+  document.getElementById('notifTitle').textContent=al.some(a=>a.lv==='ov')?'⚠️ SERVICE OVERDUE':al.some(a=>a.lv==='cr')?'SERVICE DUE VERY SOON':'SERVICE DUE SOON';
+  document.getElementById('notifItems').innerHTML=al.map(a=>{
+    const dl=a.ns.hrsLeft>0&&a.g.dailyHrs>0?Math.ceil(a.ns.hrsLeft/a.g.dailyHrs):0;
+    const sc=a.lv==='ov'?'status-overdue':a.lv==='cr'?'status-critical':'status-soon';
+    const st=a.lv==='ov'?'🔴 OVERDUE':`${a.lv==='cr'?'🟠':'🟡'} ${a.ns.hrsLeft>0?a.ns.hrsLeft+' HRS':'NOW'}`;
+    return`<div class="notif-item${a.lv==='so'?' warn-item':''}">
+      <div class="svc-type-badge ${svcTypeClass(a.ns.nType)}">${a.ns.nType}</div>
+      <div class="notif-item-body">
+        <div class="notif-item-title">#${a.g.id} — ${a.g.location}(${a.g.coy}) | ${a.g.make} ${a.g.capacity}</div>
+        <div class="notif-item-sub">${SVC[a.ns.nType].label} Due @ ${a.ns.at.toLocaleString()} HRS | Current: ${Math.round(a.ns.currentHrs)} HRS | ${a.ns.hrsLeft>0?'~'+dl+' days left':'Do it now!'}${a.g.dailyHrs===0?' | Genset not in use':''}</div>
+      </div>
+      <div class="notif-item-status ${sc}">${st}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleNotif(){notifOpen=!notifOpen;document.getElementById('notifItems').className='notif-items'+(notifOpen?' open':'');document.getElementById('notifToggleIcon').className='notif-toggle-icon'+(notifOpen?' open':'');}
+
+// ===== FILTER =====
+function renderFilter(){
+  document.getElementById('filterBar').innerHTML=
+    `<span class="filter-tab ${activeFilter==='ALL'?'active':''}" onclick="setFilter('ALL')">ALL(${state.generators.length})</span>`+
+    locs().map(l=>`<span class="filter-tab ${activeFilter===l?'active':''}" onclick="setFilter('${l}')">${l}(${state.generators.filter(g=>g.location===l).length})</span>`).join('');
+}
+function setFilter(loc){activeFilter=loc;renderFilter();document.querySelectorAll('.gen-card').forEach(c=>c.classList.toggle('hidden',loc!=='ALL'&&c.dataset.loc!==loc));}
+
+// ===== SUMMARY =====
+function renderSummary(){
+  let ok=0,soon=0,due=0;
+  state.generators.forEach(g=>{const s=status(getNS(g).hrsLeft);if(s==='due-now')due++;else if(s==='due-soon'||s==='warn')soon++;else ok++;});
+  document.getElementById('summaryRow').innerHTML=`
+    <div class="sum-card total"><div class="sum-label">Total Gensets</div><div class="sum-value">${state.generators.length}</div></div>
+    <div class="sum-card ok"><div class="sum-label">Running Fine</div><div class="sum-value">${ok}</div></div>
+    <div class="sum-card soon"><div class="sum-label">Service Soon</div><div class="sum-value">${soon}</div></div>
+    <div class="sum-card due"><div class="sum-label">Service Due NOW</div><div class="sum-value">${due}</div></div>`;
+}
+
+// ===== GENERATOR CARDS =====
+function renderCards(){
+  const grid=document.getElementById('genGrid');grid.innerHTML='';
+  state.generators.forEach(gen=>{
+    const ns=getNS(gen),hrs=ns.currentHrs;
+    const st=status(ns.hrsLeft),col=sCol(st),bg=sBg(st);
+    const days=daysSince(gen.lastUpdateDate),added=days*gen.dailyHrs;
+    const dLeft=ns.hrsLeft>0&&gen.dailyHrs>0?Math.ceil(ns.hrsLeft/gen.dailyHrs):0;
+    const mc=mkClass(gen.make);
+    const isOff=gen.dailyHrs===0;
+
+    const stText=ns.hrsLeft<=0?'⚠️ SERVICE OVERDUE — Take action now!':
+      ns.hrsLeft<=20?`🔴 Only ${ns.hrsLeft} hrs left!${dLeft>0?' (~'+dLeft+' days)':''}`:
+      ns.hrsLeft<=50?`🟡 ${ns.hrsLeft} hrs left${dLeft>0?' (~'+dLeft+' days)':''}`:
+      isOff?`🔴 Genset is not in use at this time | ${ns.hrsLeft} hrs remaining`:
+      `🟢 ${ns.hrsLeft} hrs left (~${dLeft} days)`;
+
+    let cc='gen-card'+(st==='due-now'?' alert-card':st==='due-soon'?' warn-card':'');
+    if(activeFilter!=='ALL'&&gen.location!==activeFilter)cc+=' hidden';
+
+    const card=document.createElement('div');card.className=cc;card.dataset.loc=gen.location;
+    card.innerHTML=`
+      <div class="gen-header">
+        <div class="gen-header-top">
+          <div class="gen-title-area">
+            <div class="gen-num">#${gen.id}</div>
+            <div>
+              <div class="gen-location">📍${gen.location} <span style="color:var(--muted);font-size:11px">${gen.coy}</span>${isOff?'<span style="color:var(--danger);font-size:10px;margin-left:4px">🔴 Not In Use</span>':''}</div>
+              <div class="gen-hrs-label">Current: ${Math.round(hrs).toLocaleString()} HRS &nbsp;|&nbsp; Last Svc @ ${gen.lastServiceHours?gen.lastServiceHours.toLocaleString():'—'} HRS</div>
+            </div>
+          </div>
+          <div class="gen-header-right">
+            <div class="cycle-badge"><span class="cycle-text">Last Done</span><span class="cycle-val">${gen.lastServiceType||'—'}</span></div>
+            <button class="remove-btn" onclick="openRemove('${gen.id}')">✕ Remove</button>
+          </div>
+        </div>
+        <div class="gen-meta">
+          <div class="meta-item make-item ${mc}" onclick="openMeta('${gen.id}')"><div class="meta-label">Make</div><div class="meta-value">${gen.make}</div></div>
+          <div class="meta-item" onclick="openMeta('${gen.id}')"><div class="meta-label">Type</div><div class="meta-value" style="color:var(--text)">${gen.type||'—'}</div></div>
+          <div class="meta-item" onclick="openMeta('${gen.id}')"><div class="meta-label">Rating</div><div class="meta-value" style="color:var(--accent)">${gen.capacity}</div></div>
+          <div class="meta-item"><div class="meta-label">Year</div><div class="meta-value" style="color:var(--accent2)">${gen.vintage||'—'}</div></div>
+        </div>
+      </div>
+
+      <div class="last-svc-row">
+        <span class="last-svc-left">🔧 Last Service: <strong>${gen.lastServiceType||'—'}</strong> on ${gen.lastServiceDate||'—'} @ ${gen.lastServiceHours?gen.lastServiceHours.toLocaleString()+' HRS':'—'}</span>
+        <span style="color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:10px">Next due @ ${ns.at.toLocaleString()} HRS</span>
+      </div>
+
+      <div class="daily-row">
+        <span class="daily-left">${isOff?'🔴 Genset is not in use at this time':'🤖 +'+gen.dailyHrs+'hr/day | '+days+'d → +'+added+' hrs added'}</span>
+        <div class="daily-right">
+          <input type="number" class="daily-edit-inp" id="dinp_${gen.id}" value="${gen.dailyHrs}" min="0" max="24" title="0 = Genset not in use">
+          <button class="daily-set-btn" onclick="setDaily('${gen.id}')">SET</button>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-row">
+          <span class="progress-label">Progress to Next Service</span>
+          <span class="progress-hrs" style="color:${col}">${Math.round(hrs - gen.lastServiceHours)} / 250 HRS since last service</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${Math.min(((hrs-(gen.lastServiceHours||0))/250)*100,100)}%;background:linear-gradient(90deg,var(--accent2),${col})"></div>
+        </div>
+      </div>
+
+      <div class="next-service" style="background:${bg};border-bottom:1px solid ${col}33">
+        <div class="svc-type-badge ${svcTypeClass(ns.nType)}" style="width:36px;height:36px;font-size:22px">${ns.nType}</div>
+        <div class="next-content">
+          <div class="next-label">NEXT SERVICE DUE</div>
+          <div class="next-title"><span>${SVC[ns.nType].label}</span></div>
+          <div class="next-hrs-away" style="color:${col}">${stText}</div>
+        </div>
+        <button class="log-btn" onclick="openSvc('${gen.id}')">LOG SERVICE</button>
+      </div>
+
+      <div class="checklist-section">
+        <div class="checklist-title">Tasks for ${SVC[ns.nType].label}</div>
+        <div class="task-list">${SVC[ns.nType].tasks.map(t=>`<div class="task-item"><span class="task-icon">${t.icon}</span><span>${t.name}</span></div>`).join('')}</div>
+      </div>
+
+      <div class="update-section">
+        <span class="update-label">UPDATE ACTUAL HRS→</span>
+        <input type="number" class="hrs-input" id="inp_${gen.id}" placeholder="Meter reading" min="0">
+        <button class="update-btn" onclick="updateHrs('${gen.id}')">UPDATE</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ===== DAILY HRS =====
+function setDaily(id){
+  const v=parseInt(document.getElementById(`dinp_${id}`).value);
+  if(isNaN(v)||v<0||v>24){showToast('❌ Enter 0–24 hrs',true);return;}
+  const g=state.generators.find(x=>x.id===id);
+  g.baseHours=Math.round(getEff(g));g.lastUpdateDate=TODAY;g.dailyHrs=v;
+  saveState();render();
+  showToast(v===0?`🔴 #${id} — Marked as not in use`:`✅ #${id} → ${v} hrs/day`);
+}
+
+// ===== SELECT SERVICE TYPE MANUALLY =====
+function selectSvcType(t){
+  selectedSvcType=t;
+  // Update button styles
+  ['A','B','C','D'].forEach(x=>{
+    const btn=document.getElementById(`btn${x}`);
+    btn.classList.toggle('selected',x===t);
+  });
+  // Update info text
+  const svc=SVC[t];
+  document.getElementById('svcTypeInfo').innerHTML=
+    `<span style="color:var(--accent);font-weight:700">${svc.label}</span> — ${svc.desc} &nbsp;|&nbsp; Next after this: <span style="color:var(--accent2);font-weight:700">Service ${nextSvcType(t)}</span>`;
+  // Update task list
+  document.getElementById('svcTasks').innerHTML=svc.tasks.map((tk,i)=>`
+    <div class="modal-task" id="mt${i}" onclick="toggleTask(${i})">
+      <div class="checkbox" id="chk${i}"></div>
+      <span class="task-icon">${tk.icon}</span>
+      <span class="task-name-modal">${tk.name}</span>
+    </div>`).join('');
+  checkedTasks=new Set();
+}
+
+// ===== SERVICE MODAL =====
+function openSvc(id){
+  svcGenId=id;checkedTasks=new Set();selectedSvcType=null;
+  const g=state.generators.find(x=>x.id===id);
+  const ns=getNS(g);
+  const suggestedType=ns.nType; // suggested but user can change
+
+  document.getElementById('svcTitle').textContent=`Log Service`;
+  document.getElementById('svcSub').textContent=`#${g.id} • ${g.location}(${g.coy}) • ${g.make} ${g.capacity} • Current: ${Math.round(ns.currentHrs)} HRS`;
+
+  // Reset all type buttons
+  ['A','B','C','D'].forEach(x=>document.getElementById(`btn${x}`).classList.remove('selected'));
+  document.getElementById('svcTypeInfo').textContent='Select a service type above';
+  document.getElementById('svcTasks').innerHTML='<div style="color:var(--muted);font-family:\'Share Tech Mono\',monospace;font-size:11px;padding:10px;text-align:center">Select service type above to see tasks</div>';
+
+  // Pre-select suggested type
+  selectSvcType(suggestedType);
+
+  // Pre-fill actual hours
+  document.getElementById('actualHrsInp').value=Math.round(ns.currentHrs);
+  document.getElementById('svcDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('selMech').value='';
+  document.getElementById('selElec').value='';
+
+  document.getElementById('svcModal').classList.add('open');
+}
+
+function toggleTask(i){
+  const el=document.getElementById(`mt${i}`),ch=document.getElementById(`chk${i}`);
+  if(checkedTasks.has(i)){checkedTasks.delete(i);el.classList.remove('checked');ch.textContent='';}
+  else{checkedTasks.add(i);el.classList.add('checked');ch.textContent='✓';}
+}
+
+function closeSvcModal(){document.getElementById('svcModal').classList.remove('open');svcGenId=null;}
+
+function completeService(){
+  if(!selectedSvcType){showToast('❌ Please select Service Type (A/B/C/D)!',true);return;}
+  const g=state.generators.find(x=>x.id===svcGenId);
+  const nType=selectedSvcType;
+  const svc=SVC[nType];
+
+  const actualHrs=parseInt(document.getElementById('actualHrsInp').value);
+  if(isNaN(actualHrs)||actualHrs<0){showToast('❌ Please enter actual hours at service!',true);return;}
+
+  const dv=document.getElementById('svcDate').value;
+  const sd=dv?new Date(dv).toLocaleDateString('en-IN'):new Date().toLocaleDateString('en-IN');
+  const mech=document.getElementById('selMech').value||'—';
+  const elec=document.getElementById('selElec').value||'—';
+  const nextDue=actualHrs+250;
+  const nextType=nextSvcType(nType);
+
+  // Log history
+  history.unshift({
+    date:sd, genId:g.id, location:g.location, coy:g.coy,
+    serviceType:nType, hoursAtService:actualHrs,
+    nextDueAt:nextDue, nextServiceType:nextType,
+    mechanic:mech, electrician:elec,
+    tasksDone:`${checkedTasks.size}/${svc.tasks.length}`
+  });
+  localStorage.setItem('hist_v7',JSON.stringify(history));
+
+  // Update generator state
+  // KEY: lastServiceHours = actualHrs entered, next due = actualHrs + 250
+  g.lastServiceHours=actualHrs;
+  g.lastServiceType=nType;
+  g.lastServiceDate=sd;
+  g.baseHours=actualHrs;
+  g.lastUpdateDate=TODAY;
+
+  saveState();closeSvcModal();render();
+  showToast(`✅ ${svc.label} logged — #${g.id} | Next: Service ${nextType} @ ${nextDue.toLocaleString()} HRS`);
+}
+
+// ===== META =====
+function openMeta(id){
+  metaId=id;const g=state.generators.find(x=>x.id===id);
+  document.getElementById('metaSub').textContent=`Regd #${g.id} • ${g.location} • ${g.coy}`;
+  document.getElementById('mMake').value=g.make==='—'?'':g.make;
+  document.getElementById('mType').value=g.type==='—'?'':g.type;
+  document.getElementById('mCap').value=g.capacity==='—'?'':g.capacity;
+  document.getElementById('metaModal').classList.add('open');
+}
+function saveMeta(){
+  const g=state.generators.find(x=>x.id===metaId);
+  g.make=document.getElementById('mMake').value.trim()||g.make;
+  g.type=document.getElementById('mType').value.trim()||g.type;
+  g.capacity=document.getElementById('mCap').value.trim()||g.capacity;
+  saveState();closeMeta();render();showToast(`✅ #${metaId} info updated`);
+}
+function closeMeta(){document.getElementById('metaModal').classList.remove('open');metaId=null;}
+
+// ===== ADD GENERATOR =====
+function openAddModal(){
+  ['nId','nLoc','nCoy','nMake','nCap','nVin'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('nHrs').value='';
+  document.getElementById('nDaily').value='8';
+  document.getElementById('nLastSvcType').value='D';
+  document.getElementById('addModal').classList.add('open');
+}
+function closeAddModal(){document.getElementById('addModal').classList.remove('open');}
+function addGenerator(){
+  const id=document.getElementById('nId').value.trim();
+  const loc=document.getElementById('nLoc').value.trim();
+  const hrs=parseInt(document.getElementById('nHrs').value);
+  if(!id||!loc||isNaN(hrs)){showToast('❌ Regd No., Location & Hours required!',true);return;}
+  if(state.generators.find(g=>g.id===id)){showToast('❌ This Regd No. already exists!',true);return;}
+  const daily=parseInt(document.getElementById('nDaily').value)||0;
+  const lastType=document.getElementById('nLastSvcType').value;
+  state.generators.push({
+    id,location:loc,coy:document.getElementById('nCoy').value.trim()||'—',
+    make:document.getElementById('nMake').value.trim()||'—',
+    capacity:document.getElementById('nCap').value.trim()||'—',
+    vintage:document.getElementById('nVin').value.trim()||'—',
+    baseHours:hrs,dailyHrs:daily,type:'—',
+    lastServiceDate:'—',lastServiceHours:hrs,
+    lastServiceType:lastType,lastUpdateDate:TODAY
+  });
+  saveState();closeAddModal();render();
+  showToast(`✅ Generator #${id} added! Next service: ${nextSvcType(lastType)}`);
+}
+
+// ===== REMOVE =====
+function openRemove(id){
+  removeId=id;const g=state.generators.find(x=>x.id===id);
+  document.getElementById('confirmText').innerHTML=`Are you sure you want to remove <span>#${g.id} — ${g.location} (${g.make} ${g.capacity})</span>?<br><br>This action cannot be undone.`;
+  document.getElementById('confirmModal').classList.add('open');
+}
+function doRemove(){
+  state.generators=state.generators.filter(g=>g.id!==removeId);
+  saveState();closeConfirm();
+  if(activeFilter!=='ALL'&&!state.generators.find(g=>g.location===activeFilter))activeFilter='ALL';
+  render();showToast(`🗑️ Generator #${removeId} removed`);
+}
+function closeConfirm(){document.getElementById('confirmModal').classList.remove('open');removeId=null;}
+
+// ===== UPDATE HRS =====
+function updateHrs(id){
+  const inp=document.getElementById(`inp_${id}`);
+  const v=parseInt(inp.value);
+  if(isNaN(v)||v<0){showToast('❌ Enter valid hours',true);return;}
+  const g=state.generators.find(x=>x.id===id);
+  g.baseHours=v;g.lastUpdateDate=TODAY;
+  saveState();inp.value='';render();
+  showToast(`✅ #${id} updated to ${v.toLocaleString()} HRS`);
+}
+
+// ===== HISTORY =====
+function renderHistory(){
+  const tb=document.getElementById('historyBody');
+  if(!history.length){
+    tb.innerHTML='<tr><td colspan="10" style="color:var(--muted);text-align:center;padding:20px;font-size:11px;">No service logged yet</td></tr>';
+    return;
+  }
+  tb.innerHTML=history.map(h=>`<tr>
+    <td style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)">${h.date}</td>
+    <td style="font-weight:700;color:var(--accent)">#${h.genId}</td>
+    <td>📍${h.location}</td>
+    <td style="color:var(--muted)">${h.coy||'—'}</td>
+    <td><span class="badge badge-${h.serviceType}">${h.serviceType} — ${SVC[h.serviceType]?.label||''}</span></td>
+    <td style="font-family:'Share Tech Mono',monospace;font-weight:700">${h.hoursAtService?.toLocaleString()} HRS</td>
+    <td style="font-family:'Share Tech Mono',monospace;color:var(--accent2)">${h.nextDueAt?.toLocaleString()} HRS (${h.nextServiceType})</td>
+    <td><span class="staff-badge">${h.mechanic||'—'}</span></td>
+    <td><span class="staff-badge elec-badge">${h.electrician||'—'}</span></td>
+    <td style="color:var(--green)">${h.tasksDone}</td>
+  </tr>`).join('');
+}
+
+// ===== TOAST =====
+function showToast(msg,isError=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=isError?'var(--danger)':'var(--green)';
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000);
+}
+
+// ===== RENDER =====
+function render(){renderSummary();renderCards();renderHistory();buildNotif();renderFilter();}
+render();
+
+// ===== PWA INSTALL =====
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner').classList.add('show');});
+document.getElementById('installBtn').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  if(outcome==='accepted'){document.getElementById('installBanner').classList.remove('show');showToast('✅ GEN-TRACK App installed!');}
+  deferredPrompt=null;
+});
+document.getElementById('installDismiss').addEventListener('click',()=>document.getElementById('installBanner').classList.remove('show'));
+const isIos=()=>/iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+const isStandalone=()=>'standalone' in navigator&&navigator.standalone;
+if(isIos()&&!isStandalone()){document.getElementById('iosHint').classList.add('show');}
+
+// ===== INLINE SERVICE WORKER =====
+if('serviceWorker' in navigator){
+  const sw=`const C='gt-v7';self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});`;
+  const blob=new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+// ===== INLINE MANIFEST =====
+const mf={name:'GEN-TRACK — Generator Service Tracker',short_name:'GEN-TRACK',start_url:'./',display:'standalone',background_color:'#0a0e1a',theme_color:'#f59e0b',icons:[{src:`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='.9em' font-size='80'>⚙️</text></svg>`,sizes:'192x192',type:'image/svg+xml'}]};
+const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/json'}));document.head.appendChild(ml);
+</script>
+</body>
+</html>
